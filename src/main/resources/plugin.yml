@@ -1,0 +1,26 @@
+name: BlueArchiveSkills
+version: '${project.version}'
+main: com.minecraftwork.bluearchiveskills.BlueArchiveSkills
+api-version: '1.20'
+authors: [MinecraftWork]
+description: Blue Archive EX skills with particle cinematics; GunSystem as the weapon carrier; optional ProtocolLib cinematic backend
+
+# GunSystem 提供枪械载具（弩）与常规射击/瞄准机制；ProtocolLib 可选。
+softdepend: [GunSystem, ProtocolLib]
+
+commands:
+  bas:
+    description: Blue Archive skill command
+    usage: /bas <list|cast|gun|animation|reload>
+    aliases: [baskill, basbc]
+    permission: bluearchiveskills.use
+
+permissions:
+  bluearchiveskills.use:
+    description: Cast Blue Archive skills
+    default: true
+  bluearchiveskills.admin:
+    description: Give skill weapons and reload the plugin
+    default: op
+    children:
+      bluearchiveskills.use: true

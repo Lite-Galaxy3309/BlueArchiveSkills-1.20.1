@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.minecraftwork</groupId>
+    <artifactId>BlueArchiveSkills</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>BlueArchiveSkills</name>
+    <description>Blue Archive EX skills for Paper 1.20.1, particle cinematics, GunSystem weapon carrier, optional ProtocolLib backend</description>
+
+    <properties>
+        <!--
+            Built with JDK 21 because GunSystem (our compile-time soft dependency) is
+            compiled for Java 21. Paper 1.20.1 itself is fine on Java 17+, but the
+            server that runs GunSystem must already be on 21+, so matching it is safe.
+        -->
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>papermc</id>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+            <version>1.20.1-R0.1-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--
+            GunSystem: the weapon carrier. Build GunSystem first (its own target jar),
+            then this plugin. The reference is isolated inside GunBridge so that a
+            server without GunSystem never loads the GunSystem classes.
+        -->
+        <dependency>
+            <groupId>com.yourname</groupId>
+            <artifactId>GunSystem</artifactId>
+            <version>1.0.0</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/../GunSystem/target/GunSystem-1.0.0.jar</systemPath>
+        </dependency>
+
+        <!--
+            ProtocolLib: optional. Only ProtocolBackend imports it, and that class is
+            loaded reflectively after a runtime check, so the plugin still runs when
+            ProtocolLib is absent.
+        -->
+        <dependency>
+            <groupId>com.comphenix.protocol</groupId>
+            <artifactId>ProtocolLib</artifactId>
+            <version>5.1.0</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/../../server/ProtocolLib.jar</systemPath>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>BlueArchiveSkills-1.20.1</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>plugin.yml</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>plugin.yml</exclude>
+                </excludes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>${java.version}</release>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.1</version>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Implementation-Version>${project.version}</Implementation-Version>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

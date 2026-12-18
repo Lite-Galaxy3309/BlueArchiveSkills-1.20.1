@@ -1,0 +1,385 @@
+# BlueArchiveSkills 配置
+#
+# 触发方式：手持 destroyer 弩，潜行 + 左键；或管理员用 /bas cast hina。
+# 常规射击 / 瞄准 / 换弹 全部由 GunSystem 处理，本插件只负责必杀技时间轴。
+#
+# 原作设定（已核对）：
+#   技能  終幕：イシュ・ボシェテ（Denouement: Ishbosheth），7 费、爆发伤害、
+#         细长扇形、10 次命中判定、开火时间很长；日奈站桩输出，翼爪插地固定。
+#   武器  終幕：デストロイヤー（The End: Destroyer），MG42 系重机枪。
+#   配色  紫（光环三环、翼、弹道均为紫罗兰色），不是红色。
+
+animation:
+  # auto     = 检测到 ProtocolLib 就用 protocol，否则 vanilla（默认）
+  # protocol = 强制运镜版；缺少 ProtocolLib 时自动退回 vanilla 并告警
+  # vanilla  = 强制原生粒子版
+  mode: auto
+  # 运镜：第三人称环绕镜头（仅 protocol）
+  protocol-camera: true
+  # 变焦：蓄力与扫射阶段拉近视野（仅 protocol，客户端侧 ABILITIES 包）
+  protocol-zoom: true
+  # 运镜环绕半径与高度
+  camera-radius: 3.2
+  camera-height: 1.6
+  # 命中冲击：FOV 脉冲 + 镜头瞬时后坐（仅 protocol）
+  screen-shake: true
+
+skills:
+  # 没有安装 GunSystem 时，潜行+左键默认释放哪个技能
+  default-skill: hina
+
+  hina:
+    enabled: true
+    title: "Denouement: Ishbosheth"
+    subtitle: "Sorasaki Hina"
+    cooldown-seconds: 75
+    # 需要手持 destroyer 弩才能释放（未安装 GunSystem 时自动跳过该限制）
+    require-gun: true
+
+    # ---- 时间轴（tick，20 tick = 1 秒，合计 120t = 6s）----
+    charge-ticks: 24     # 光环加速旋转、双翼展开、翼爪插地
+    aim-ticks: 12        # 抬枪、枪口蓄能、粒子向内汇聚
+    barrage-ticks: 60    # 扫射：每 6t 一次命中判定，共 10 次
+    final-ticks: 12      # 收束齐射 / 最大爆发
+    recover-ticks: 12    # 枪口冒烟、光环熄灭
+
+    # ---- 伤害 ----
+    # 总伤害 = hits × hit-damage + final-damage（默认 10×12 + 60 = 180，未计护甲减伤）
+    hits: 10
+    hit-damage: 12.0
+    fan-length: 20.0
+    fan-half-angle: 25.0
+    # 每次判定前清零目标的受伤无敌帧。1.20.1 默认无敌帧 10t，
+    # 而命中间隔 6t，不清零会导致后续命中被原版吞掉（只剩 1~2 次伤害）。
+    zero-invulnerability: true
+    # 枪口左右扫射幅度（度），只影响弹道视觉
+    sweep-degrees: 25.0
+    final-damage: 60.0
+    final-radius: 6.0
+    knockback: 0.45
+    # true 时只放动画不造成伤害
+    no-damage: false
+    # 破坏扇形内的"掩体"方块（原作会拆掩体）。默认关闭，避免误拆建筑。
+    break-cover: false
+    # 演出强度倍率：0.5 ~ 2.0，同时放大弹幕密度、冲击波半径、光柱高度。
+    intensity: 1.0
+    # 落点是否附带纯视觉闪电（不点火、不造成伤害）。
+    lightning: true
+
+    # ---- 弹药联动（GunSystem）----
+    # 释放一次消耗的对应弹药数量：一组 = 64 发终幕弹。
+    # 0 = 不消耗弹药。设置后技能伤害可以放心拉高，因为成本是一整组子弹。
+    ammo-stack-cost: 64
+
+  # ================================================================
+  # 桐藤ナギサ / Kirifuji Nagisa  Trinity · Tea Party · Special
+  # EX「Time On Target」：3 费、爆发、圆形范围、20 次命中、
+  # 对轻甲目标减防 30.9~40.2%（15 秒）。
+  # ================================================================
+  nagisa:
+    enabled: true
+    title: "Time On Target"
+    subtitle: "Kirifuji Nagisa"
+    cooldown-seconds: 60
+    require-gun: true
+    # 选点模式：潜行+左键进入，抛物线预览 + 滚轮调距离
+    targeted: true
+    targeting-mode: parabola
+    # 运镜风格：overhead = 高空炮兵观测视角；orbit = 环绕
+    camera: overhead
+
+    # 时间轴（合计 90t = 4.5s）
+    cast-ticks: 20       # 茶会圆环、茶杯热气
+    aim-ticks: 10        # 锁定圆形目标点、身后炮列就位
+    barrage-ticks: 40    # 20 发炮弹，每 2t 一发
+    coda-ticks: 20       # 余烟、飘落花瓣、茶杯声
+
+    # ---- 伤害 ----
+    # 总伤害 = hits × hit-damage（默认 20 × 5 = 100，未计破甲增伤与护甲减伤）
+    # 成本只有日奈的 1/4（16 发 vs 64 发），因此总伤害刻意压在她下面：
+    #   日奈 180（64 发） / 渚 100（16 发，破甲后 125）
+    hits: 20
+    hit-damage: 5.0
+    radius: 4.5
+    range: 24.0
+    knockback: 0.15
+    no-damage: false
+
+    # ---- 破甲（原作：仅轻甲目标，防御 -30.9~40.2%，15 秒）----
+    armor-break-seconds: 15
+    # 破甲期间，本技能后续命中对其额外增伤倍率
+    armor-break-damage-bonus: 1.25
+    # true = 只对"轻甲"（护甲值 < 10）生效，贴近原作的装备类型限制
+    light-armor-only: true
+
+    # ---- 弹药联动 ----
+    ammo-stack-cost: 16
+
+  # ================================================================
+  # 天童アリス / Tendou Aris  Millennium · Game Development Dept.
+  # EX「光の剣」（Light Sword）：6 费、直线贯穿、311%~591%，
+  # 按充能层数 ×1.5 / ×2（满层约 1182%），发射后充能清零。
+  # ================================================================
+  aris:
+    enabled: true
+    title: "Light Sword"
+    subtitle: "Tendou Aris"
+    cooldown-seconds: 75
+    # 需要手持 Sword of Light（能量炮）
+    require-cannon: true
+    # 选点模式：只预览朝向（直线），不画抛物线、不调距离
+    targeted: true
+    targeting-mode: direction
+    # 运镜风格：beam = 顺着光束看的镜头
+    camera: beam
+
+    # 时间轴（合计 50t = 2.5s）
+    charge-ticks: 30     # 能量充填：三环收束、枪口蓄能
+    beam-ticks: 10       # 主光束 + 余辉
+    recover-ticks: 10    # 枪口余烟
+
+    # ---- 光束 ----
+    # 原作为直线贯穿：射程 48 格、半径 2.0，路径上所有实体各吃一次伤害。
+    range: 48.0
+    radius: 2.0
+    # 满充能（约 1182%）对应的量级，高于日奈的 180
+    damage: 240.0
+    no-damage: false
+
+# ================================================================
+# 能量炮（爱丽丝专属，弩载体，完全自定义机制）
+# 不是 GunSystem 的枪：右键直接发射贯穿光束，无弹药消耗。
+# ================================================================
+  mika:
+    enabled: true
+    title: "Kyrie Eleison"
+    subtitle: "Misono Mika"
+    cooldown-seconds: 80
+    require-gun: true
+    camera: overhead
+
+    # 时间轴（合计 112t = 5.6s）
+    charge-ticks: 72     # 3.6s 延迟引爆
+    detonate-ticks: 20
+    recover-ticks: 20
+
+    # ---- 伤害 ----
+    # 基础 260，按目标当前 HP 比例最多放大到 1.8 倍（满血约 468）
+    damage: 260.0
+    hp-scaling: true
+    max-multiplier: 1.8
+    radius: 7.0
+    range: 20.0
+    no-damage: false
+
+    # ---- 弹药联动 ----
+    # 32 发 = 两组 Holy Rounds 配方
+    ammo-stack-cost: 32
+
+  # ================================================================
+  # 早瀬ユウカ / Hayase Yuuka  Millennium
+  # EX「Q.E.D.」：COST 3，自身护盾（治疗力 190%~248%），15~25 秒，EX 本身无伤害。
+  # 伤害来自小技能「I.F.F.」：每 15 秒对一名敌人造成 301%~573% 伤害。
+  # ================================================================
+  yuuka:
+    enabled: true
+    title: "Q.E.D."
+    subtitle: "Hayase Yuuka"
+    cooldown-seconds: 60
+    require-gun: true
+    # none = 不接管镜头，玩家可自由走动（护盾跟着人走）
+    camera: none
+
+    # 时间轴（合计 340t = 17s）
+    deploy-ticks: 20     # 六边形屏障展开
+    active-ticks: 300    # 护盾持续 15 秒（切换武器也不会消失）
+    recover-ticks: 20    # 屏障淡出
+
+    # ---- 护盾 ----
+    # 吸收效果等级：3 = 8 点额外生命，4 = 10 点
+    shield-amplifier: 3
+    resistance-amplifier: 0
+
+    # ---- I.F.F. 自动伤害 ----
+    # 每 100t（5 秒）锁定最近敌人打一发；护盾 15 秒内共 3 发
+    iff-interval-ticks: 100
+    iff-damage: 40.0
+    iff-range: 20.0
+
+    # ---- 弹药联动 ----
+    ammo-stack-cost: 8
+
+# ================================================================
+# 定点施放（渚 / 爱丽丝）
+# 渚：潜行+左键进入，抛物线预览，滚轮调远近，转头选朝向，左键确认。
+# 爱丽丝：只预览朝向（直线），不需要调距离。
+# 方向只取 X/Z（视角 yaw），Y 轴不参与。
+  # ================================================================
+  # 第二批学生：EX 都是“攻击 + 上 buff”
+  # 触发：手持对应枪械，潜行 + 左键。
+  # ================================================================
+  shiroko:
+    enabled: true
+    title: "Drone Summon: Type-A"
+    subtitle: "Sunaookami Shiroko"
+    cooldown-seconds: 55
+    require-gun: true
+    camera: none
+    charge-ticks: 18
+    recover-ticks: 12
+    range: 26.0
+    radius: 5.0
+    buff-radius: 8.0
+    damage: 90.0
+    knockback: 0.25
+    no-damage: false
+    ammo-stack-cost: 16
+    particle-color: "66CCFF"
+    buffs:
+      - { type: SPEED, level: 2, seconds: 8 }
+      - { type: REGENERATION, level: 1, seconds: 6 }
+
+  serika:
+    enabled: true
+    title: "Sending Off"
+    subtitle: "Kuromi Serika"
+    cooldown-seconds: 45
+    require-gun: true
+    camera: none
+    charge-ticks: 12
+    recover-ticks: 10
+    range: 20.0
+    radius: 3.5
+    buff-radius: 7.0
+    damage: 120.0
+    knockback: 0.2
+    no-damage: false
+    ammo-stack-cost: 8
+    particle-color: "FFAA00"
+    buffs:
+      - { type: SPEED, level: 2, seconds: 6 }
+      - { type: DAMAGE_RESISTANCE, level: 1, seconds: 8 }
+
+  mutsuki:
+    enabled: true
+    title: "Artillery Support"
+    subtitle: "Asagi Mutsuki"
+    cooldown-seconds: 60
+    require-gun: true
+    camera: none
+    charge-ticks: 24
+    recover-ticks: 12
+    range: 28.0
+    radius: 6.0
+    buff-radius: 8.0
+    damage: 80.0
+    knockback: 0.35
+    no-damage: false
+    ammo-stack-cost: 16
+    particle-color: "FF5555"
+    buffs:
+      - { type: SPEED, level: 1, seconds: 8 }
+      - { type: ABSORPTION, level: 1, seconds: 10 }
+
+  hoshino:
+    enabled: true
+    title: "Tactical Suppression"
+    subtitle: "Takanashi Hoshino"
+    cooldown-seconds: 70
+    require-gun: true
+    camera: none
+    charge-ticks: 26
+    recover-ticks: 14
+    range: 22.0
+    radius: 5.5
+    buff-radius: 9.0
+    damage: 110.0
+    knockback: 0.4
+    no-damage: false
+    ammo-stack-cost: 16
+    particle-color: "FFDD55"
+    buffs:
+      - { type: DAMAGE_RESISTANCE, level: 2, seconds: 10 }
+      - { type: ABSORPTION, level: 2, seconds: 8 }
+
+  wakamo:
+    enabled: true
+    title: "Crimson Calamity"
+    subtitle: "Kosaka Wakamo"
+    cooldown-seconds: 65
+    require-gun: true
+    camera: none
+    charge-ticks: 22
+    recover-ticks: 12
+    range: 30.0
+    radius: 5.0
+    buff-radius: 8.0
+    damage: 150.0
+    knockback: 0.3
+    no-damage: false
+    ammo-stack-cost: 16
+    particle-color: "FF3355"
+    buffs:
+      - { type: SPEED, level: 2, seconds: 8 }
+      - { type: REGENERATION, level: 2, seconds: 6 }
+
+  cherino:
+    enabled: true
+    title: "Cherino's Great Strategy"
+    subtitle: "Renkawa Cherino"
+    cooldown-seconds: 60
+    require-gun: true
+    camera: none
+    charge-ticks: 24
+    recover-ticks: 12
+    range: 24.0
+    radius: 6.0
+    buff-radius: 9.0
+    damage: 100.0
+    knockback: 0.45
+    no-damage: false
+    ammo-stack-cost: 16
+    particle-color: "FF2222"
+    buffs:
+      - { type: DAMAGE_RESISTANCE, level: 2, seconds: 10 }
+      - { type: ABSORPTION, level: 2, seconds: 8 }
+
+  shun:
+    enabled: true
+    title: "Drunken Fist"
+    subtitle: "Sunohara Shun"
+    cooldown-seconds: 50
+    require-gun: true
+    camera: none
+    charge-ticks: 14
+    recover-ticks: 10
+    range: 22.0
+    radius: 4.5
+    buff-radius: 7.0
+    damage: 130.0
+    knockback: 0.3
+    no-damage: false
+    ammo-stack-cost: 8
+    particle-color: "33CC99"
+    buffs:
+      - { type: SPEED, level: 2, seconds: 8 }
+      - { type: DAMAGE_RESISTANCE, level: 1, seconds: 6 }
+
+# ================================================================
+cannon:
+  enabled: true
+  damage: 12.0
+  range: 40.0
+  radius: 1.2
+  # 开火冷却（tick）
+  cooldown-ticks: 20
+
+  # ================================================================
+  # 聖園ミカ / Misono Mika  Trinity
+  # EX「Kyrie Eleison」：COST 6、延迟 3.6 秒、圆形大范围爆发，
+  # 810%~1540% 攻击力，按目标当前 HP 再乘 1~2 倍。
+  # ================================================================
+targeting:
+  min-distance: 4.0
+  max-distance: 24.0
+  start-distance: 10.0
